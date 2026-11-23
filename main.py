@@ -1,9 +1,9 @@
+import database
+import mysql.connector
 import math
 from datetime import datetime, date
 
 transacoes = []
-CATEGORIAS_DESPESA = ["Alimentação", "Transporte", "Moradia", "Saúde", "Educação", "Lazer", "Contas", "Vestuário", "Outros"]
-CATEGORIAS_RECEITA = ["Salário", "Freelance", "Investimentos", "Presentes", "Outros"]
 
 def cadastrar_transacao():
     print("\n=== Cadastro de Transação ===\n")
@@ -20,18 +20,19 @@ def cadastrar_transacao():
     if valor is None:
         return
     
-    categoria = ler_categoria("Insira a categoria da transação: ", tipo)
-    if categoria is None:
-        return
-    
     data = ler_data("Insira a data da transação: ")
     if data is None:
         return
 
-    transacao = {"Tipo" : tipo, "Descrição" : descricao, "Valor" : valor, "Categoria" : categoria, "Data" : data}
-    transacoes.append(transacao)
+    categoria_id = ler_categoria("Insira o ID da categoria da transação:", tipo)
+    if categoria_id is None:
+        return
 
-    print("\nTransação cadastrada!\n")
+    try:
+        database.inserir_transacao(tipo, descricao, valor, data, categoria_id)
+        print("\nTransação cadastrada!\n")
+    except mysql.connector.error:
+        print("\nErro ao salvar no banco de dados.\n")
 
 def obter_transacoes_ordenadas():
     return sorted(transacoes, key = lambda transacao: (transacao["Data"], transacao["Valor"]))
@@ -47,11 +48,17 @@ def imprimir_tabela(lista):
 def listar_transacoes():
     print("\n=== Lista de transações ===\n")
 
-    if len(transacoes) == 0:
+    try:
+        registros = database.listar_transacoes()
+    except mysql.connector.Error:
+        print("Erro ao ler o banco de dados.\n")
+        return
+    
+    if len(registros) == 0:
         print("Não há transações registradas.\n")
         return
     
-    imprimir_tabela(obter_transacoes_ordenadas())
+    imprimir_tabela(registros)
 
 def mostrar_resumo():
     print("\n=== Resumo ===\n")
@@ -181,21 +188,18 @@ def ler_descricao(mensagem):
     return texto
 
 def ler_categoria(mensagem, tipo):
-    if tipo == "Receita":
-        categorias = CATEGORIAS_RECEITA
-    else:
-        categorias = CATEGORIAS_DESPESA
+    categorias = database.listar_categorias(tipo)
 
     print(mensagem)
     print()
-    for contagem, c in enumerate(categorias, start = 1):
-        print(f"{contagem}) {c}")
+    for contagem, categoria in enumerate(categorias, start = 1):
+        print(f"{contagem}) {categoria[1]}")
     print()
     numero = ler_inteiro("Categoria: ", 1, len(categorias))
     if numero is None:
         return None
 
-    return categorias[numero - 1]
+    return categorias[numero - 1][0]
 
 def ler_valor(mensagem):
     numero = None
