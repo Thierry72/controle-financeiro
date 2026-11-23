@@ -10,9 +10,9 @@ receitas e despesas, organizá-las por categoria e acompanhar tudo em um dashboa
 ## Funcionalidades
 
 - [x] Estrutura inicial do projeto
-- [ ] Cadastro de despesas pelo terminal
-- [ ] Listagem de despesas
-- [ ] Integração com banco de dados (MySQL)
+- [x] Cadastro de despesas pelo terminal
+- [x] Listagem de despesas
+- [x] Integração com banco de dados (MySQL)
 - [ ] Dashboard no Power BI
 
 ## Tecnologias
