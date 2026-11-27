@@ -3,8 +3,6 @@ import mysql.connector
 import math
 from datetime import datetime, date
 
-transacoes = []
-
 def cadastrar_transacao():
     print("\n=== Cadastro de Transação ===\n")
 
@@ -34,9 +32,6 @@ def cadastrar_transacao():
     except mysql.connector.error:
         print("\nErro ao salvar no banco de dados.\n")
 
-def obter_transacoes_ordenadas():
-    return sorted(transacoes, key = lambda transacao: (transacao["Data"], transacao["Valor"]))
-
 def imprimir_tabela(lista):
     print(f"{'Tipo':<9}{'Nº':<4}{'Descrição':<25}{'Valor (R$)':>12}  {'Categoria':<18}{'Data':<10}")
     print("-" * 80)
@@ -63,7 +58,13 @@ def listar_transacoes():
 def mostrar_resumo():
     print("\n=== Resumo ===\n")
 
-    if len(transacoes) == 0:
+    try:
+        registros = database.listar_transacoes()
+    except mysql.connector.Error:
+        print("Erro ao ler o banco de dados.\n")
+        return
+
+    if len(registros) == 0:
         print("Não há transações registradas.\n")
         return
     
@@ -71,7 +72,7 @@ def mostrar_resumo():
     total_despesas = 0
     quantidade_despesas = 0
 
-    for t in transacoes:
+    for t in registros:
         if t["Tipo"] == "Receita":
             total_receitas += t["Valor"]
         else:
@@ -91,7 +92,7 @@ def mostrar_resumo():
         print(f"{'Média por despesa (R$)':<28}{media:>15.2f}\n")
 
     totais = {}
-    for t in transacoes:
+    for t in registros:
         if t["Tipo"] == "Despesa":
             categoria = t["Categoria"]
             totais[categoria] = totais.get(categoria, 0) + t["Valor"]
@@ -107,7 +108,13 @@ def mostrar_resumo():
 def filtrar_por_mes():
     print("\n=== Transações por mês ===\n")
 
-    if len(transacoes) == 0:
+    try:
+        registros = database.listar_transacoes()
+    except mysql.connector.Error:
+        print("Erro ao ler o banco de dados.\n")
+        return
+    
+    if len(registros) == 0:
         print("Não há transações registradas.\n")
         return
 
@@ -121,7 +128,7 @@ def filtrar_por_mes():
     print()
 
     filtradas = []
-    for d in obter_transacoes_ordenadas():
+    for d in registros:
         if d["Data"].month == mes and d["Data"].year == ano:
             filtradas.append(d)
 
