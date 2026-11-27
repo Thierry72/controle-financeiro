@@ -57,3 +57,13 @@ def listar_transacoes():
     finally:
         cursor.close()
         conexao.close()
+
+def excluir_transacao(id_transacao):
+    conexao = conectar()
+    cursor = conexao.cursor()
+    try:
+        cursor.execute("DELETE FROM transacoes WHERE id = %s", (id_transacao,))
+        conexao.commit()
+    finally:
+        cursor.close()
+        conexao.close()

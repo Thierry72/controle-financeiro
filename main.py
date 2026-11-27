@@ -152,24 +152,33 @@ def filtrar_por_mes():
 def excluir_transacao():
     print("\n=== Excluir transação ===\n")
 
-    if len(transacoes) == 0:
+    try:
+        registros = database.listar_transacoes()
+    except mysql.connector.Error:
+        print("Erro ao ler o banco de dados.\n")
+        return
+    
+    if len(registros) == 0:
         print("Não há transações para excluir.\n")
-    else:
-        transacoes_ordenadas = obter_transacoes_ordenadas()
-        imprimir_tabela(transacoes_ordenadas)
+        return
+    
+    imprimir_tabela(registros)
 
-        numero = ler_inteiro("Número da transação a ser excluída: ", 1, len(transacoes_ordenadas))
-        if numero is None:
-            return
-            
-        confirmar = ler_confirmacao("\nTem certeza que deseja excluir? (s/n): ")
-        if not confirmar:
-            print("\nExclusão cancelada.\n")
-            return
-            
-        transacao = transacoes_ordenadas[numero - 1]
-        transacoes.remove(transacao)
+    numero = ler_inteiro("Número da transação a ser excluída: ", 1, len(registros))
+    if numero is None:
+        return
+        
+    confirmar = ler_confirmacao("\nTem certeza que deseja excluir? (s/n): ")
+    if not confirmar:
+        print("\nExclusão cancelada.\n")
+        return
+        
+    transacao = registros[numero - 1]
+    try:
+        database.excluir_transacao(transacao["Id"])
         print("\nTransação excluída!\n")
+    except mysql.connector.Error:
+        print("\nErro ao excluir no banco de dados.\n")
 
 def ler_descricao(mensagem):
     texto = ""
