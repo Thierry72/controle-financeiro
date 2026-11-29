@@ -24,3 +24,8 @@ INSERT INTO categorias (nome, tipo) VALUES
 ('Contas', 'Despesa'), ('Vestuário', 'Despesa'), ('Outros', 'Despesa'),
 ('Salário', 'Receita'), ('Freelance', 'Receita'), ('Investimentos', 'Receita'),
 ('Presentes', 'Receita'), ('Outros', 'Receita');
+
+CREATE VIEW v_transacoes AS
+SELECT t.id, t.tipo, t.descricao, t.valor, t.data, c.nome AS categoria
+FROM transacoes t
+JOIN categorias c ON c.id = t.categoria_id;

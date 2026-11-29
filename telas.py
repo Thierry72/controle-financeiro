@@ -98,11 +98,12 @@ def mostrar_resumo():
             totais[categoria] = totais.get(categoria, 0) + t["Valor"]
 
     if len(totais) > 0:
-        print(f"{'Despesas por categoria':<28}{'Total (R$)':>15}")
-        print("-" * 43)
+        print(f"{'Despesas por categoria':<28}{'Total (R$)':>15}{'% do total':>14}")
+        print("-" * 57)
 
-        for categoria, valor in totais.items():
-            print(f"{categoria:<28}{valor:>15.2f}")
+        for categoria, valor in sorted(totais.items(), key=lambda item: item[1], reverse=True):
+            percentual = valor / total_despesas * 100
+            print(f"{categoria:<28}{valor:>15.2f}{percentual:>13.1f}%")
     print()
 
 def filtrar_por_mes():
